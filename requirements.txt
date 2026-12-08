@@ -1,4 +1,4 @@
-fastapi
-uvicorn
-pytest
-httpx
+fastapi==0.165.2
+uvicorn==0.56.0
+pytest==9.2.0
+httpx2==2.18.1
