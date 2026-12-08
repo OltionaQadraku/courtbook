@@ -50,3 +50,25 @@ def create_booking(booking: BookingRequest):
         connection.close()
 
     return {"id": booking_id, **booking.model_dump(mode="json")}
+
+
+@app.get("/bookings")
+def list_bookings(date: date):
+    connection = get_connection()
+    rows = connection.execute(
+        "SELECT id, court_id, date, hour, member_name FROM bookings WHERE date = ? ORDER BY hour, court_id",
+        (date.isoformat(),),
+    ).fetchall()
+    connection.close()
+    return [dict(row) for row in rows]
+
+
+@app.delete("/bookings/{booking_id}", status_code=204)
+def cancel_booking(booking_id: int):
+    connection = get_connection()
+    cursor = connection.execute("DELETE FROM bookings WHERE id = ?", (booking_id,))
+    connection.commit()
+    deleted = cursor.rowcount
+    connection.close()
+    if deleted == 0:
+        raise HTTPException(404, f"Booking {booking_id} does not exist")
